@@ -1,0 +1,70 @@
+<div class="eyebrow">CATALOGUE</div>
+<h1 class="fw-bold mb-4">Produits</h1>
+<form #form="ngForm" (ngSubmit)="add(form)" class="panel mb-4">
+  <h2 class="fs-5 fw-bold mb-3">Nouveau produit</h2>
+  <div class="row g-3 align-items-end">
+    <label class="col-md-5">Nom
+      <input class="form-control mt-1" required maxlength="80" name="name"
+             [(ngModel)]="name" placeholder="Ex. Clavier sans fil">
+    </label>
+    <label class="col-md-3">Prix (€)
+      <input class="form-control mt-1" required type="number" min="0.01" max="99999999.99"
+             step="0.01" name="price" [(ngModel)]="price" placeholder="49,90">
+    </label>
+    <label class="col-md-2 py-2">
+      <input type="checkbox" name="selected" [(ngModel)]="selected" class="form-check-input"> Sélectionné
+    </label>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100" [disabled]="busy || !valid || form.invalid">
+        <i class="bi bi-plus-lg"></i> Ajouter
+      </button>
+    </div>
+  </div>
+  @if (form.dirty && !valid) {
+    <small class="text-secondary">Indiquez un nom et un prix de 0,01 à 99 999 999,99 € avec deux décimales maximum.</small>
+  }
+</form>
+<section class="panel">
+  <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-3">
+    <h2 class="fs-5 fw-bold m-0">Liste des produits ({{ filtered.length }})</h2>
+    <input type="search" class="form-control search" [(ngModel)]="query"
+           aria-label="Rechercher par nom" placeholder="Rechercher par nom…">
+  </div>
+  @if (error) {
+    <div class="alert alert-danger" role="alert">{{ error }}
+      <button class="btn btn-sm btn-outline-danger" (click)="getProducts()">Actualiser</button>
+    </div>
+  } @else if (busy) {
+    <p role="status"><i class="spinner-border spinner-border-sm"></i> Mise à jour du catalogue…</p>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>ID</th><th>Nom</th><th>Prix</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (p of filtered; track p.id) {
+            <tr>
+              <td class="text-secondary">{{ p.id }}</td>
+              <th scope="row">{{ p.name }}</th>
+              <td>{{ p.price | currency:'EUR':'symbol':'1.2-2':'fr' }}</td>
+              <td>
+                <button class="badge rounded-pill border-0 p-2" (click)="toggle(p)"
+                  [attr.aria-pressed]="p.selected" [attr.aria-label]="'Sélectionner ' + p.name"
+                  [class.text-bg-success]="p.selected" [class.text-bg-light]="!p.selected">
+                  @if (p.selected) { <i class="bi bi-check-circle-fill"></i> Sélectionné }
+                  @else { <i class="bi bi-circle"></i> Non sélectionné }
+                </button>
+              </td>
+              <td><button class="btn btn-sm btn-outline-danger" (click)="handleDelete(p)">
+                <i class="bi bi-trash"></i> Supprimer
+              </button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="text-center py-4">
+              {{ products.length ? 'Aucun résultat pour cette recherche.' : 'Le catalogue est vide.' }}
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
