@@ -1,23 +1,21 @@
-name: Import des sources du TP
-on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/verify.yml']
+name: Vérification du TP
+on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  import:
-    if: github.event.before == 'd49a1fcfc556c24d2543d5efbad16d8f1bf4453a'
-    permissions:
-      contents: write
+  verification:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Vérifier et extraire le projet
-        run: |
-          echo '0996c22c530a3c105a27fd58e4e8d1fbcd47af90be567e074129fb58c23cad7d  sources.zip' | sha256sum -c -
-          unzip sources.zip
-          git add backend inset-app .gitignore
-          git rm sources.zip
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Ajouter le catalogue Angular 19, son API Spring Boot et les tests'
-          git push origin HEAD:main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: mvn -B -f backend/pom.xml test
+      - run: npm install --no-audit --no-fund
+        working-directory: inset-app
+      - run: npm run build
+        working-directory: inset-app
